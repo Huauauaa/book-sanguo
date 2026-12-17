@@ -9,7 +9,7 @@
 | `sanguo` | 统一入口：判定演义/正史口径，路由到专项，比较时分栏标注来源；仅专项不可用时兜底 | 「三国里曹操是个什么样的人」「演义和正史的赤壁有什么不同」 |
 | `sanguoyanyi` | 《三国演义》一百二十回的结构化分析：谋略、联盟、名分、人才、回目与人物叙事 | 「第38回」「@skill:sanguoyanyi 联盟」「空城计」 |
 | `sanguozhi` | 《三国志》六十五卷的结构化分析：陈寿评曰、裴注四法、治国用兵与史实人物 | 「@skill:sanguozhi ch35」「诸葛亮 正史」「九品中正」 |
-| `sanguosha` | 《三国杀》武将技能、版本差异、武将台词与皮肤故事/台词检索 | 「@skill:sanguosha 关羽」「武圣」「惊鸿倩影 曹金玉 台词」 |
+| `sanguosha` | 《三国杀》武将与皮肤资料：官网OL 技能/生平/特点/默认皮肤图、bwiki 多版本技能、台词与皮肤文本 | 「@skill:sanguosha 关羽」「武圣」「惊鸿倩影 曹金玉 台词」 |
 
 路由原则：用户明确说「演义/回目」时走 `sanguoyanyi`，明确说「正史/卷次/陈寿/裴注」时走 `sanguozhi`，提到「三国杀/武将技能/皮肤/台词/国战」时走 `sanguosha`；未指定来源且仅问人物事件时，演义与正史两库并列，不把小说情节或游戏设定写成史实。
 
@@ -47,7 +47,8 @@ python3 ~/.workbuddy/skills/book-sanguo/scripts/build_skills.py
 
 ```bash
 python3 ~/.workbuddy/skills/book-sanguo/scripts/build_skills.py --check
-ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md ~/.workbuddy/skills/sanguozhi/SKILL.md
+python3 ~/.workbuddy/skills/sanguosha/scripts/query.py --official 关羽
+ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md ~/.workbuddy/skills/sanguozhi/SKILL.md ~/.workbuddy/skills/sanguosha/SKILL.md
 ```
 
 若已打开的会话中未出现这四个技能，重启会话后再试：技能发现基于目录扫描，安装不会热更新到当前会话。
@@ -58,7 +59,7 @@ ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md 
 - 明确演义：「第38回讲什么」「三顾茅庐体现什么谋略」→ `sanguoyanyi`。
 - 明确正史：「诸葛亮在《三国志》里怎么评价」「裴松之注有哪些方法」→ `sanguozhi`。
 - 按编号检索：`ch38` 在演义技能中指第 38 回，在正史技能中指第 38 卷；不确定时由 `sanguo` 区分或并列给出。
-- 三国杀：「关羽的技能是什么」「惊鸿倩影曹金玉的台词」「哪些武将有武圣」→ `sanguosha`（游戏设定，不作史实回答）。
+- 三国杀：「关羽的技能是什么」「官网关羽的资料」「给我关羽的武将图」「惊鸿倩影曹金玉的台词」「哪些武将有武圣」→ `sanguosha`（游戏设定，不作史实回答）。官网 OL 资料用 `--official`，默认皮肤图片用 `--image`，与 WIKI 校对用 `--compare`。
 
 ## 结构
 
@@ -90,10 +91,14 @@ ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md 
     └── sanguosha/
         ├── SKILL.md             三国杀武将与皮肤资料入口
         ├── data/
-        │   ├── characters.json  武将技能、台词、版本与战功
-        │   └── metadata.json    皮肤故事、台词、品质与获取方式
-        ├── references/schema.md 数据字段口径
-        └── scripts/query.py     武将/技能/皮肤/台词检索（仅标准库）
+        │   ├── official.json    官网三国杀OL：707 位武将技能、生平、特点
+        │   ├── characters.json  bwiki：671 位武将多版本技能、台词与战功
+        │   └── metadata.json    bwiki：1992 条皮肤故事、台词、品质与获取方式
+        ├── assets/heroes/       707 张默认皮肤图（{gid}.webp，750×950）
+        ├── references/
+        │   ├── schema.md        数据字段口径
+        │   └── official-check.md 官网抓取与校对报告
+        └── scripts/query.py     官网/WIKI/图片/校对/皮肤检索（仅标准库）
 ```
 
 `skills/` 是唯一数据源；构建脚本只做整目录复制，安装后的四个技能互不依赖。
@@ -105,16 +110,16 @@ ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md 
 - **重复安装是安全的**：构建脚本做幂等的整目录复制，只覆盖 `sanguo`、`sanguoyanyi`、`sanguozhi`、`sanguosha` 四个目录，不会删除目标位置的其他技能。
 - **`ch38` 为何有两种含义**：在 `sanguoyanyi` 中指第 38 回，在 `sanguozhi` 中指第 38 卷。未指定来源时由 `sanguo` 判断或并列给出，不要默认其一。
 - **`corpus.txt` 的用途**：用于逐字核对与 grep 检索；章节文件是分析摘要，不能替代原文。演义与正史两库均随技能自带语料，检索过程不需要联网。
-- **`sanguosha` 的数据边界**：只含武将技能、台词与皮肤文本元数据，不含图片、GIF 或音频；三国杀设定属于游戏，不按史实或演义口径解释。
+- **`sanguosha` 的数据边界**：官网 OL 资料（技能、生平、特点、定位、体力、品质）与每位武将默认皮肤图 1 张；bwiki 多版本技能、台词与皮肤文本。不含其它皮肤图片、GIF 或音频；三国杀设定属于游戏，不按史实或演义口径解释。
 - **如何卸载或恢复**：删除 `~/.workbuddy/skills/<技能名>` 即卸载单个技能；需要恢复时重跑构建脚本。
 
 ## 来源与边界
 
 - `sanguoyanyi` 整理自原 `book-sanguoyanyi` 仓库（基于《三国演义》120 回，book-to-skill 生成）。该上游仓库已删除，其 README 归档于 [docs/book-sanguoyanyi-README.md](docs/book-sanguoyanyi-README.md)；章节文件是结构化分析摘要，不是原文，逐字核对使用随技能附带的 `corpus.txt`。
 - `sanguozhi` 整理自原 `book-sanguozhi` 仓库（陈寿撰、裴松之注，65 卷）。该上游仓库已删除，其 README 归档于 [docs/book-sanguozhi-README.md](docs/book-sanguozhi-README.md)；原文检索使用 `corpus.txt`，引用精确文句时优先核对权威标点本。
-- `sanguosha` 的数据由 [sgs_bwiki_heros](https://github.com/5244DragonLin/sgs_bwiki_heros) 与 [sgs_bwiki_skins](https://github.com/5244DragonLin/sgs_bwiki_skins) 两个抓取工具从 bilibili 三国杀 WIKI 生成；这两个上游仓库只提交脚本、不提交输出数据，本仓库随技能附带生成的 `characters.json` 与 `metadata.json`，可离线查询。
+- `sanguosha` 的官网资料由 [sanguosha.com/hero](https://www.sanguosha.com/hero) 抓取（707 位武将，2026-12-17），含每位武将 1 张默认皮肤图（原图 750×950 PNG 压缩为 WebP），用于官网 OL 口径校对；bwiki 的 `characters.json` 与 `metadata.json` 由 [sgs_bwiki_heros](https://github.com/5244DragonLin/sgs_bwiki_heros) 与 [sgs_bwiki_skins](https://github.com/5244DragonLin/sgs_bwiki_skins) 从 bilibili 三国杀 WIKI 生成。两个数据源存在版本口径差异，校对结果见 `skills/sanguosha/references/official-check.md`，可离线查询。
 - 两个典籍上游仓库删除后，本仓库是上述技能内容的唯一分发源；安装、更新与问题反馈均以此处为准。
 - 外部站点中仍指向旧仓库的链接（例如 `book-skills` 门户的三国演义书目）需在该站点单独更新，本仓库无法自动修正。
 - 多技能布局与构建方式参考 [henan-skill](https://github.com/Huauauaa/henan-skill)。
-- 两部原典属于公有领域；章节分析文件是本技能集的原创结构化摘要，引用现代整理本或点校本时请尊重其版权。三国杀技能、台词与皮肤资料版权归原权利方所有，仅用于查询、学习与研究；数据为玩家社区整理，可能与游戏当前版本存在差异。
+- 两部原典属于公有领域；章节分析文件是本技能集的原创结构化摘要，引用现代整理本或点校本时请尊重其版权。三国杀技能、台词、皮肤资料与武将图片版权归原权利方所有，仅用于查询、学习与研究；官网资料以抓取日页面为准，bwiki 数据为玩家社区整理，均可能与游戏当前版本存在差异。
 - 本技能集是分析与检索工具，不替代原著与专业历史研究；游戏设定、影视剧、戏曲和网络段子不作史实回答，回答时须明确标注。

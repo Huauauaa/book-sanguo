@@ -36,8 +36,9 @@ MANIFEST = {
         "corpus_sha256": "56b346a14a2ef5529abe26e5cea265350d6a0cc56a8b752f28cc557c9d8b67e0",
     },
     "sanguosha": {
-        "required": ["data/characters.json", "data/metadata.json",
-                     "references/schema.md", "scripts/query.py"],
+        "required": ["data/official.json", "data/characters.json",
+                     "data/metadata.json", "references/schema.md",
+                     "references/official-check.md", "scripts/query.py"],
         "chapters": 0,
         "self_test": True,
     },
