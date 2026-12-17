@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把本仓库的三个 skill 组装为独立目录并安装到 WorkBuddy skills 目录。
+"""把本仓库的四个 skill 组装为独立目录并安装到 WorkBuddy skills 目录。
 
 仓库内的 skills/ 是唯一数据源；每个安装后的技能目录自带全部资料，
 互不依赖，可单独调用或卸载。用法：
@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +34,12 @@ MANIFEST = {
         "required": ["glossary.md", "patterns.md", "cheatsheet.md", "corpus.txt"],
         "chapters": 65,
         "corpus_sha256": "56b346a14a2ef5529abe26e5cea265350d6a0cc56a8b752f28cc557c9d8b67e0",
+    },
+    "sanguosha": {
+        "required": ["data/characters.json", "data/metadata.json",
+                     "references/schema.md", "scripts/query.py"],
+        "chapters": 0,
+        "self_test": True,
     },
 }
 
@@ -56,7 +63,7 @@ def assemble(skill, dest):
 
 
 def check(dest):
-    """校验 dest 下三个 skill 的元数据、章节索引与语料完整性。"""
+    """校验 dest 下四个 skill 的元数据、章节索引与语料完整性。"""
     for skill, spec in MANIFEST.items():
         root = dest / skill
         skill_md = root / "SKILL.md"
@@ -85,6 +92,13 @@ def check(dest):
             actual = sha256(corpus)
             assert actual == spec["corpus_sha256"], (
                 f"{skill}: corpus.txt 校验失败，期望 {spec['corpus_sha256']}，实际 {actual}")
+
+        if spec.get("self_test"):
+            proc = subprocess.run(
+                ["python3", str(root / "scripts" / "query.py"), "--self-test"],
+                capture_output=True, text=True)
+            assert proc.returncode == 0 and proc.stdout.strip() == "ok", (
+                f"{skill}: query.py --self-test 失败：{proc.stdout}{proc.stderr}")
 
         print(f"ok  {skill}")
 
