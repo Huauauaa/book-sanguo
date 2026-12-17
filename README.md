@@ -1,0 +1,104 @@
+# book-sanguo · 三国技能集
+
+一次安装，获得三个相互独立的 WorkBuddy 技能：`sanguo`（统一入口）、`sanguoyanyi`（《三国演义》）、`sanguozhi`（《三国志》）。采用「一个路由入口 + 多个专项技能」的多技能布局，安装后各技能可单独调用、单独卸载。
+
+## 包含的三个技能
+
+| 技能 | 职责 | 触发示例 |
+|---|---|---|
+| `sanguo` | 统一入口：判定演义/正史口径，路由到专项，比较时分栏标注来源；仅专项不可用时兜底 | 「三国里曹操是个什么样的人」「演义和正史的赤壁有什么不同」 |
+| `sanguoyanyi` | 《三国演义》一百二十回的结构化分析：谋略、联盟、名分、人才、回目与人物叙事 | 「第38回」「@skill:sanguoyanyi 联盟」「空城计」 |
+| `sanguozhi` | 《三国志》六十五卷的结构化分析：陈寿评曰、裴注四法、治国用兵与史实人物 | 「@skill:sanguozhi ch35」「诸葛亮 正史」「九品中正」 |
+
+路由原则：用户明确说「演义/回目」时走 `sanguoyanyi`，明确说「正史/卷次/陈寿/裴注」时走 `sanguozhi`；未指定来源时两库并列，不把小说情节写成史实。
+
+## 安装
+
+环境要求：Python 3.8+ 与 Git；无第三方依赖。
+
+克隆本仓库后运行构建脚本，脚本会把三个技能组装到 `~/.workbuddy/skills/`：
+
+```bash
+# SSH（推荐）
+git clone git@github.com:Huauauaa/book-sanguo.git ~/.workbuddy/skills/book-sanguo
+# 或 HTTPS
+git clone https://github.com/Huauauaa/book-sanguo.git ~/.workbuddy/skills/book-sanguo
+python3 ~/.workbuddy/skills/book-sanguo/scripts/build_skills.py
+```
+
+试装到自定义目录，或只校验安装结果：
+
+```bash
+python3 scripts/build_skills.py --target /tmp/book-sanguo-skills-test
+python3 scripts/build_skills.py --check
+```
+
+校验覆盖：技能名与 frontmatter 一致、必需文件齐全、章节数（120 / 65）正确、`corpus.txt` 的 SHA-256 匹配，防止大文件下载截断。无第三方依赖，仅使用 Python 标准库。
+
+更新时拉取仓库后重跑构建脚本即可：
+
+```bash
+git -C ~/.workbuddy/skills/book-sanguo pull
+python3 ~/.workbuddy/skills/book-sanguo/scripts/build_skills.py
+```
+
+### 安装后验证
+
+```bash
+python3 ~/.workbuddy/skills/book-sanguo/scripts/build_skills.py --check
+ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md ~/.workbuddy/skills/sanguozhi/SKILL.md
+```
+
+若已打开的会话中未出现这三个技能，重启会话后再试：技能发现基于目录扫描，安装不会热更新到当前会话。
+
+## 使用
+
+- 泛化提问：「三国里谁最会用人？」→ `sanguo` 判断口径并分栏调用两个专项。
+- 明确演义：「第38回讲什么」「三顾茅庐体现什么谋略」→ `sanguoyanyi`。
+- 明确正史：「诸葛亮在《三国志》里怎么评价」「裴松之注有哪些方法」→ `sanguozhi`。
+- 按编号检索：`ch38` 在演义技能中指第 38 回，在正史技能中指第 38 卷；不确定时由 `sanguo` 区分或并列给出。
+
+## 结构
+
+```
+.
+├── README.md
+├── scripts/
+│   └── build_skills.py         组装、安装与校验三个独立 skill
+└── skills/
+    ├── sanguo/SKILL.md          路由入口
+    ├── sanguoyanyi/
+    │   ├── SKILL.md             核心框架 + 分组目录 + 主题索引
+    │   ├── chapter-index.md     120 回完整索引
+    │   ├── chapters/            ch001–ch120 逐回分析
+    │   ├── glossary.md          关键术语与人物
+    │   ├── patterns.md          可迁移的谋略与组织模式
+    │   ├── cheatsheet.md        决策规则与识别信号
+    │   └── corpus.txt           全书纯文本，用于逐字核对与 grep
+    └── sanguozhi/
+        ├── SKILL.md             核心框架 + 65 卷目录 + 主题索引
+        ├── chapters/            ch01–ch65 逐卷分析
+        ├── glossary.md          人物、制度与事件
+        ├── patterns.md          治理、用兵、用人模式
+        ├── cheatsheet.md        决策规则与速查卡
+        └── corpus.txt           65 卷全文，保留裴注标记
+```
+
+`skills/` 是唯一数据源；构建脚本只做整目录复制，安装后的三个技能互不依赖。
+
+## 设计说明与常见问题
+
+- **为什么是三个平级目录**：WorkBuddy 按目录发现 `SKILL.md`。只有生成三个独立技能目录，才能实现分别触发、分别卸载；仓库根目录本身不放 `SKILL.md`，它只是技能集的分发载体。
+- **入口与专项的边界**：`sanguo` 只保留路由和口径约束，不复制两个专项的框架与索引；两个专项各自携带全部资料，不引用彼此的安装路径，因此移动或单独卸载其中一个不会让另一个失效。
+- **重复安装是安全的**：构建脚本做幂等的整目录复制，只覆盖 `sanguo`、`sanguoyanyi`、`sanguozhi` 三个目录，不会删除目标位置的其他技能。
+- **`ch38` 为何有两种含义**：在 `sanguoyanyi` 中指第 38 回，在 `sanguozhi` 中指第 38 卷。未指定来源时由 `sanguo` 判断或并列给出，不要默认其一。
+- **`corpus.txt` 的用途**：用于逐字核对与 grep 检索；章节文件是分析摘要，不能替代原文。两库均随技能自带语料，检索过程不需要联网。
+- **如何卸载或恢复**：删除 `~/.workbuddy/skills/<技能名>` 即卸载单个技能；需要恢复时重跑构建脚本。
+
+## 来源与边界
+
+- `sanguoyanyi` 整理自 [book-sanguoyanyi](https://github.com/Huauauaa/book-sanguoyanyi)（基于《三国演义》120 回，book-to-skill 生成）。章节文件是结构化分析摘要，不是原文；逐字核对使用随技能附带的 `corpus.txt`。
+- `sanguozhi` 整理自 [book-sanguozhi](https://github.com/Huauauaa/book-sanguozhi)（陈寿撰、裴松之注，65 卷）。原文检索使用 `corpus.txt`，引用精确文句时优先核对权威标点本。
+- 多技能布局与构建方式参考 [henan-skill](https://github.com/Huauauaa/henan-skill)。
+- 两部原典属于公有领域；章节分析文件是本技能集的原创结构化摘要，引用现代整理本或点校本时请尊重其版权。
+- 本技能集是分析与检索工具，不替代原著与专业历史研究；现代影视、游戏设定不在两库范围内，回答时须明确标注。
