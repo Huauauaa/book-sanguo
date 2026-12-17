@@ -63,6 +63,9 @@ ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md 
 ```
 .
 ├── README.md
+├── docs/
+│   ├── book-sanguoyanyi-README.md   上游 README 归档（原仓库已删除）
+│   └── book-sanguozhi-README.md     上游 README 归档（原仓库已删除）
 ├── scripts/
 │   └── build_skills.py         组装、安装与校验三个独立 skill
 └── skills/
@@ -97,8 +100,10 @@ ls ~/.workbuddy/skills/sanguo/SKILL.md ~/.workbuddy/skills/sanguoyanyi/SKILL.md 
 
 ## 来源与边界
 
-- `sanguoyanyi` 整理自 [book-sanguoyanyi](https://github.com/Huauauaa/book-sanguoyanyi)（基于《三国演义》120 回，book-to-skill 生成）。章节文件是结构化分析摘要，不是原文；逐字核对使用随技能附带的 `corpus.txt`。
-- `sanguozhi` 整理自 [book-sanguozhi](https://github.com/Huauauaa/book-sanguozhi)（陈寿撰、裴松之注，65 卷）。原文检索使用 `corpus.txt`，引用精确文句时优先核对权威标点本。
+- `sanguoyanyi` 整理自原 `book-sanguoyanyi` 仓库（基于《三国演义》120 回，book-to-skill 生成）。该上游仓库已删除，其 README 归档于 [docs/book-sanguoyanyi-README.md](docs/book-sanguoyanyi-README.md)；章节文件是结构化分析摘要，不是原文，逐字核对使用随技能附带的 `corpus.txt`。
+- `sanguozhi` 整理自原 `book-sanguozhi` 仓库（陈寿撰、裴松之注，65 卷）。该上游仓库已删除，其 README 归档于 [docs/book-sanguozhi-README.md](docs/book-sanguozhi-README.md)；原文检索使用 `corpus.txt`，引用精确文句时优先核对权威标点本。
+- 两个上游仓库删除后，本仓库是上述技能内容的唯一分发源；安装、更新与问题反馈均以此处为准。
+- 外部站点中仍指向旧仓库的链接（例如 `book-skills` 门户的三国演义书目）需在该站点单独更新，本仓库无法自动修正。
 - 多技能布局与构建方式参考 [henan-skill](https://github.com/Huauauaa/henan-skill)。
 - 两部原典属于公有领域；章节分析文件是本技能集的原创结构化摘要，引用现代整理本或点校本时请尊重其版权。
 - 本技能集是分析与检索工具，不替代原著与专业历史研究；现代影视、游戏设定不在两库范围内，回答时须明确标注。
