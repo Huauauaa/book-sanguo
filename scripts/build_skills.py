@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把本仓库的四个 skill 组装为独立目录并安装到 WorkBuddy skills 目录。
+"""把本仓库的五个 skill 组装为独立目录并安装到 WorkBuddy skills 目录。
 
 仓库内的 skills/ 是唯一数据源；每个安装后的技能目录自带全部资料，
 互不依赖，可单独调用或卸载。用法：
@@ -42,6 +42,12 @@ MANIFEST = {
         "chapters": 0,
         "self_test": True,
     },
+    "houhanshu": {
+        "required": ["chapter-index.md", "glossary.md", "patterns.md",
+                     "cheatsheet.md", "references/ocr-notes.md", "corpus.txt"],
+        "chapters": 120,
+        "corpus_sha256": "715dd23b348b575c13621b3d037751184e2eadcef7effd5023730de1015080f6",
+    },
 }
 
 
@@ -64,7 +70,7 @@ def assemble(skill, dest):
 
 
 def check(dest):
-    """校验 dest 下四个 skill 的元数据、章节索引与语料完整性。"""
+    """校验 dest 下五个 skill 的元数据、章节索引与语料完整性。"""
     for skill, spec in MANIFEST.items():
         root = dest / skill
         skill_md = root / "SKILL.md"
